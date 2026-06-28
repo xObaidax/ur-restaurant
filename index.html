@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant L'Authentique — Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:           #0F0B06;
+            --card-bg:      #1A1209;
+            --card-border:  #2C1F0F;
+            --cream:        #EDE0C8;
+            --cream-dim:    #9A8A72;
+            --gold:         #C9A043;
+            --gold-dim:     #7A6028;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--cream); font-family: 'Lato', sans-serif; min-height: 100vh; overflow-x: hidden; }
+        .hero { text-align: center; padding: 80px 20px 60px; position: relative; }
+        .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(201,160,67,0.12) 0%, transparent 70%); pointer-events: none; }
+        .hero-eyebrow { font-size: 0.72rem; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-bottom: 16px; }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; color: var(--cream); margin-bottom: 12px; line-height: 1.1; }
+        .hero-subtitle { color: var(--cream-dim); font-size: 0.95rem; font-weight: 300; }
+        .hero-divider { width: 64px; height: 1px; background: linear-gradient(to right, transparent, var(--gold), transparent); margin: 24px auto 0; }
+        .nav-wrapper { position: sticky; top: 0; z-index: 100; background: rgba(15,11,6,0.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--card-border); }
+        .nav-tabs { display: flex; justify-content: center; max-width: 520px; margin: 0 auto; }
+        .nav-tab { flex: 1; padding: 18px 20px; background: none; border: none; color: var(--cream-dim); font-family: 'Lato', sans-serif; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: color 0.4s cubic-bezier(0.25, 1, 0.5, 1); display: flex; align-items: center; justify-content: center; gap: 7px; position: relative; letter-spacing: 0.05em; }
+        .nav-tab::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
+        .nav-tab:hover { color: var(--cream); }
+        .nav-tab.active { color: var(--gold); }
+        .nav-tab.active::after { transform: scaleX(1); }
+        .tab-icon { font-size: 1.05rem; }
+        .main-content { max-width: 1200px; margin: 0 auto; padding: 0 20px 80px; }
+        .menu-section { display: none; padding-top: 48px; opacity: 0; transform: translateY(15px); transition: opacity 0.5s ease, transform 0.5s ease; }
+        .menu-section.active { display: block; }
+        .menu-section.fade-in { opacity: 1; transform: translateY(0); }
+        .section-header { text-align: center; margin-bottom: 40px; }
+        .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--cream); margin-bottom: 8px; }
+        .section-desc { color: var(--cream-dim); font-size: 0.88rem; font-weight: 300; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 25px; }
+        .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; opacity: 0; transform: translateY(20px) scale(0.98); transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s ease, box-shadow 0.4s ease, opacity 0.4s ease; cursor: default; }
+        .card.loaded { opacity: 1; transform: translateY(0) scale(1); }
+        .card:hover { transform: translateY(-6px) scale(1.01); border-color: var(--gold-dim); box-shadow: 0 12px 24px rgba(0,0,0,0.5), 0 0 15px rgba(201,160,67,0.05); }
+        .card-media { position: relative; height: 210px; overflow: hidden; }
+        .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); display: block; }
+        .card:hover .card-media img { transform: scale(1.06) rotate(0.5deg); }
+        .badge-price { position: absolute; top: 12px; right: 12px; background: rgba(15,11,6,0.82); backdrop-filter: blur(8px); color: var(--gold); font-size: 0.82rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; border: 1px solid var(--gold-dim); z-index: 1; }
+        .badge-video { position: absolute; top: 12px; left: 12px; background: rgba(201,160,67,0.18); backdrop-filter: blur(4px); border: 1px solid var(--gold-dim); color: var(--gold); font-size: 0.72rem; padding: 4px 10px; border-radius: 20px; z-index: 1; }
+        .card-body { padding: 22px; }
+        .card-name { font-size: 1.12rem; font-weight: 700; color: var(--cream); margin-bottom: 7px; }
+        .card-desc { font-size: 0.84rem; color: var(--cream-dim); font-weight: 300; line-height: 1.65; margin-bottom: 18px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-footer { display: flex; align-items: center; justify-content: space-between; }
+        .card-price { font-size: 1.18rem; font-weight: 700; color: var(--gold); }
+        .card-price small { font-size: 0.73rem; color: var(--cream-dim); font-weight: 400; margin-left: 3px; }
+        .btn-details { background: none; border: 1px solid var(--card-border); color: var(--cream-dim); font-family: 'Lato', sans-serif; font-size: 0.79rem; padding: 8px 18px; border-radius: 20px; cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1); letter-spacing: 0.03em; }
+        .btn-details:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,160,67,0.05); transform: scale(1.04); }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: opacity 0.35s ease; }
+        .modal-overlay.open { display: flex; }
+        .modal-overlay.fade-in { opacity: 1; }
+        .modal { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px; max-width: 580px; width: 100%; max-height: 90vh; overflow-y: auto; transform: translateY(25px) scale(0.96); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .modal-overlay.fade-in .modal { transform: translateY(0) scale(1); }
+        .modal-media { height: 265px; overflow: hidden; border-radius: 20px 20px 0 0; position: relative; }
+        .modal-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .modal-close { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.6); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.2s; z-index: 2; }
+        .modal-close:hover { background: rgba(0,0,0,0.9); transform: rotate(90deg); }
+        .modal-body { padding: 26px 28px 30px; }
+        .modal-name { font-size: 1.5rem; font-weight: 700; color: var(--cream); margin-bottom: 6px; font-family: 'Playfair Display', serif; }
+        .modal-price { font-size: 1.3rem; font-weight: 700; color: var(--gold); margin-bottom: 20px; }
+        .modal-price small { font-size: 0.82rem; color: var(--cream-dim); font-weight: 400; }
+        .modal-divider { height: 1px; background: var(--card-border); margin-bottom: 20px; }
+        .modal-label { font-size: 0.7rem; letter-spacing: 0.18em; color: var(--gold); text-transform: uppercase; margin-bottom: 9px; }
+        .modal-desc { color: var(--cream-dim); font-size: 0.93rem; font-weight: 300; line-height: 1.85; }
+        .modal-video-wrap { margin-top: 26px; }
+        .modal-video { width: 100%; border-radius: 12px; outline: none; margin-top: 10px; background: #000; border: 1px solid var(--card-border); }
+        @media (max-width: 600px) {
+            .cards-grid { grid-template-columns: 1fr; }
+            .nav-tab { font-size: 0.82rem; padding: 15px 10px; }
+            .modal-body { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="hero">
+    <p class="hero-eyebrow">Restaurant L'Authentique</p>
+    <h1 class="hero-title">Notre Menu</h1>
+    <p class="hero-subtitle">Des plats soigneusement choisis — des saveurs authentiques inoubliables</p>
+    <div class="hero-divider"></div>
+</header>
+
+<nav class="nav-wrapper">
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-target="meals"><span class="tab-icon">🍽️</span> Plats</button>
+        <button class="nav-tab" data-target="desserts"><span class="tab-icon">🍮</span> Desserts</button>
+        <button class="nav-tab" data-target="drinks"><span class="tab-icon">🍷</span> Boissons</button>
+    </div>
+</nav>
+
+<main class="main-content">
+    <section class="menu-section active" id="meals">
+        <div class="section-header">
+            <h2 class="section-title">Plats Principaux</h2>
+            <p class="section-desc">Les meilleures recettes traditionnelles et contemporaines</p>
+        </div>
+        <div class="cards-grid" id="meals-grid"></div>
+    </section>
+    <section class="menu-section" id="desserts">
+        <div class="section-header">
+            <h2 class="section-title">Desserts</h2>
+            <p class="section-desc">Une touche sucrée pour couronner votre repas</p>
+        </div>
+        <div class="cards-grid" id="desserts-grid"></div>
+    </section>
+    <section class="menu-section" id="drinks">
+        <div class="section-header">
+            <h2 class="section-title">Boissons</h2>
+            <p class="section-desc">Des boissons rafraîchissantes pour chaque occasion</p>
+        </div>
+        <div class="cards-grid" id="drinks-grid"></div>
+    </section>
+</main>
+
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-media" id="modal-media">
+            <button class="modal-close" id="modal-close">✕</button>
+            <img id="modal-img" src="" alt="">
+        </div>
+        <div class="modal-body">
+            <h2 class="modal-name"  id="modal-name"></h2>
+            <p  class="modal-price" id="modal-price"></p>
+            <div class="modal-divider"></div>
+            <p class="modal-label">Détails du plat</p>
+            <p class="modal-desc"   id="modal-desc"></p>
+            <div class="modal-video-wrap" id="modal-video-wrap" style="display:none">
+                <p class="modal-label">Vidéo</p>
+                <video id="modal-video" class="modal-video" controls></video>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const menuData = {
+    meals: [
+        {
+            name:     'Poulet rôti aux herbes',
+            price:    '24',
+            currency: 'CHF',
+            image:    'poulet.jpg',
+            desc:     'Poulet fermier rôti au four avec romarin, thym et ail confit',
+            fullDesc: 'Notre poulet fermier est mariné pendant 12 heures dans un mélange de romarin frais, de thym, d\'ail confit et d\'huile d\'olive extra vierge. Rôti lentement au four à basse température, il est servi avec des légumes de saison et une sauce au jus de rôti.',
+            video:    null
+        },
+        {
+            name:     'Tajine d\'agneau',
+            price:    '32',
+            currency: 'CHF',
+            image:    'tajine.jpg',
+            desc:     'Épaule d\'agneau mijotée aux épices douces, abricots et amandes',
+            fullDesc: 'Un tajine généreux préparé avec une épaule d\'agneau fondante, mijotée pendant 3 heures dans un bouillon parfumé aux épices ras el hanout, cannelle et safran. Garni d\'abricots secs et d\'amandes grillées, il est servi avec de la semoule fine.',
+            video:    null
+        },
+        {
+            name:     'Risotto aux champignons',
+            price:    '19',
+            currency: 'CHF',
+            image:    'risotto.jpg',
+            desc:     'Riz Arborio crémeux aux champignons sauvages et parmesan affiné',
+            fullDesc: 'Un risotto onctueux préparé à la manière italienne, avec du riz Arborio cuit progressivement dans un bouillon de légumes maison. Agrémenté de champignons sauvages — cèpes, girolles et trompettes — et généreusement parsemé de parmesan 24 mois.',
+            video:    null
+        },
+        {
+            name:     'Saumon grillé',
+            price:    '28',
+            currency: 'CHF',
+            image:    'saumon.jpg',
+            desc:     'Filet de saumon Label Rouge grillé, sauce citron-câpres',
+            fullDesc: 'Un filet de saumon Label Rouge grillé à la perfection, avec une peau croustillante et une chair fondante. Accompagné d\'une sauce légère au citron et câpres, de pommes de terre grenaille rôties et d\'une salade de roquette.',
+            video:    null
+        },
+        {
+            name:     'Entrecôte de Bœuf Grillée',
+            price:    '36',
+            currency: 'CHF',
+            image:    'entrecote.jpg',
+            desc:     'Entrecôte grillée premium, beurre Maître d\'Hôtel et frites maison',
+            fullDesc: 'Une pièce de bœuf d\'exception de 300g, saisie à la flamme selon votre convenance. Couronnée d\'un beurre fait maison infusé aux herbes fraîches et au citron, accompagnée de frites dorées croustillantes coupées à la main.',
+            video:    null
+        },
+        {
+            name:     'Pâtes aux Fruits de Mer',
+            price:    '26',
+            currency: 'CHF',
+            image:    'pates.jpg',
+            desc:     'Linguines fraîches sautées aux crevettes, moules et tomates cerises',
+            fullDesc: 'De savoureuses linguines artisanales cuisinées al dente, magnifiées par un assortiment de fruits de mer frais de l\'océan, saisies à l\'ail, au piment doux, déglacées au vin blanc et agrémentées d\'un coulis de tomates fraîches.',
+            video:    'https://www.w3schools.com/html/mov_bbb.mp4'
+        }
+    ],
+    desserts: [
+        {
+            name:     'Crème brûlée',
+            price:    '9',
+            currency: 'CHF',
+            image:    'creme.jpg',
+            desc:     'Crème vanille onctueuse sous une fine croûte de caramel doré',
+            fullDesc: 'La crème brûlée maison est préparée avec de la crème entière et des gousses de vanille de Madagascar. Cuite au bain-marie puis refroidie pendant 4 heures, elle est caramélisée à la minute au chalumeau pour obtenir une fine croûte croquante.',
+            video:    null
+        },
+        {
+            name:     'Tarte Tatin',
+            price:    '11',
+            currency: 'CHF',
+            image:    'tatin.jpg',
+            desc:     'Tarte aux pommes caramélisées renversée, servie tiède avec crème fraîche',
+            fullDesc: 'Notre tarte Tatin est réalisée avec des pommes Golden caramélisées au beurre et au sucre roux, posées sur une pâte feuilletée pur beurre. Cuite à l\'envers et retournée à la sortie du four, elle est servie tiède avec une quenelle de crème fraîche épaisse.',
+            video:    null
+        },
+        {
+            name:     'Mousse au chocolat',
+            price:    '8',
+            currency: 'CHF',
+            image:    'mousse.jpg',
+            desc:     'Mousse légère au chocolat noir 70%, éclats de cacao et fleur de sel',
+            fullDesc: 'Une mousse aérienne préparée avec du chocolat noir Valrhona 70%, des blancs d\'œufs montés en neige ferme et une touche de fleur de sel. Servie dans un verre avec des éclats de cacao et un fin voile de chocolat blanc râpé.',
+            video:    null
+        },
+        {
+            name:     'Fondant au Chocolat Coeur Coulant',
+            price:    '12',
+            currency: 'CHF',
+            image:    'fondant.jpg',
+            desc:     'Gâteau au chocolat intense avec un cœur coulant, glace vanille',
+            fullDesc: 'Un délicieux gâteau individuel cuit à la minute, libérant un cœur intensément coulant au chocolat noir. Accompagné d\'une boule de crème glacée artisanale à la vanille bourbon pour un contraste chaud-froid mémorable.',
+            video:    'https://www.w3schools.com/html/mov_bbb.mp4'
+        }
+    ],
+    drinks: [
+        {
+            name:     'Limonade',
+            price:    '5',
+            currency: 'CHF',
+            image:    'Limonade.jpg',
+            desc:     'Citrons pressés du jour, menthe fraîche et eau pétillante',
+            fullDesc: 'Préparée chaque matin avec des citrons jaunes pressés à la main, du sucre de canne et des feuilles de menthe fraîche.',
+            video:    null
+        },
+        {
+            name:     'Café au lait',
+            price:    '4',
+            currency: 'CHF',
+            image:    'cafe.jpg',
+            desc:     'Espresso intense avec lait entier micro-moussé à la vapeur',
+            fullDesc: 'Un espresso double extrait de notre blend maison, allié à du lait entier chauffé et moussé à la vapeur pour obtenir une texture soyeuse.',
+            video:    null
+        },
+        {
+            name:     'Mojito sans alcool',
+            price:    '6',
+            currency: 'CHF',
+            image:    'mojito.jpg',
+            desc:     'Menthe fraîche, citron vert, sirop de canne et eau gazeuse',
+            fullDesc: 'Un mojito virgin rafraîchissant préparé avec des feuilles de menthe fraîche écrasées, du jus de citron vert pressé, du sirop de canne artisanal et de l\'eau gazeuse.',
+            video:    null
+        },
+        {
+            name:     'Thé Glacé Pêche Hibiscus',
+            price:    '6.5',
+            currency: 'CHF',
+            image:    'the.jpg',
+            desc:     'Infusion froide de fleurs d\'hibiscus sauvage et nectar de pêche',
+            fullDesc: 'Une boisson signature désaltérante, obtenue par une infusion lente de 8 heures de fleurs d\'hibiscus séchées, mariée harmonieusement à la douceur du jus de pêche blanche naturelle.',
+            video:    null
+        }
+    ]
+};
+
+function createCard(item, section, index) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+        <div class="card-media">
+            <img src="${item.image}" alt="${item.name}" loading="lazy">
+            <div class="badge-price">${item.price} ${item.currency}</div>
+            ${item.video ? '<div class="badge-video">▶ Vidéo</div>' : ''}
+        </div>
+        <div class="card-body">
+            <h3 class="card-name">${item.name}</h3>
+            <p class="card-desc">${item.desc}</p>
+            <div class="card-footer">
+                <div class="card-price">${item.price}<small>${item.currency}</small></div>
+                <button class="btn-details" data-section="${section}" data-index="${index}">Détails →</button>
+            </div>
+        </div>
+    `;
+    return card;
+}
+
+function renderGrid(section) {
+    const grid = document.getElementById(`${section}-grid`);
+    grid.innerHTML = '';
+    menuData[section].forEach((item, i) => {
+        const card = createCard(item, section, i);
+        grid.appendChild(card);
+        setTimeout(() => card.classList.add('loaded'), i * 60);
+    });
+}
+
+const activeSection = document.querySelector('.menu-section.active');
+renderGrid(activeSection.id);
+setTimeout(() => activeSection.classList.add('fade-in'), 50);
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        if (tab.classList.contains('active')) return;
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const currentSection = document.querySelector('.menu-section.active');
+        const targetSection  = document.getElementById(tab.dataset.target);
+        currentSection.classList.remove('fade-in');
+        setTimeout(() => {
+            currentSection.classList.remove('active');
+            targetSection.classList.add('active');
+            renderGrid(tab.dataset.target);
+            setTimeout(() => targetSection.classList.add('fade-in'), 50);
+        }, 250);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+});
+
+const modal     = document.getElementById('modal');
+const modalImg  = document.getElementById('modal-img');
+const modalName = document.getElementById('modal-name');
+const modalPric = document.getElementById('modal-price');
+const modalDesc = document.getElementById('modal-desc');
+const modalVWrp = document.getElementById('modal-video-wrap');
+const modalVid  = document.getElementById('modal-video');
+const modalBtn  = document.getElementById('modal-close');
+
+function openModal(item) {
+    modalImg.src          = item.image;
+    modalImg.alt          = item.name;
+    modalName.textContent = item.name;
+    modalPric.innerHTML   = `${item.price} <small>${item.currency}</small>`;
+    modalDesc.textContent = item.fullDesc;
+    if (item.video) { modalVid.src = item.video; modalVWrp.style.display = 'block'; }
+    else            { modalVid.src = '';          modalVWrp.style.display = 'none'; }
+    modal.classList.add('open');
+    setTimeout(() => modal.classList.add('fade-in'), 10);
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    modal.classList.remove('fade-in');
+    setTimeout(() => {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+        modalVid.pause();
+        modalVid.src = '';
+    }, 300);
+}
+
+document.addEventListener('click', e => {
+    if (e.target.classList.contains('btn-details')) {
+        const { section, index } = e.target.dataset;
+        openModal(menuData[section][+index]);
+    }
+});
+modalBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
